@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Frontier Park Finder — National Parks &amp; Texas State Parks | 290 Frontier Company</title>
+<meta name="description" content="Free finder for every National Park Service site and every Texas state park: campsites, RV hookups, cabins, lodges, seasons, fees and activities, from official sources.">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8F%95%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-inner">
+    <div class="brand">
+      <div class="brand-kicker">290 Frontier Company · Carmine, Texas</div>
+      <h1>Frontier Park Finder</h1>
+      <p class="tag">Every National Park Service site and every Texas state park — campsites, RV hookups, cabins, lodges, seasons and fees, straight from official sources. Free.</p>
+    </div>
+  </div>
+</header>
+
+<aside class="promo" aria-label="From 290 Frontier Company">
+  <div class="wrap promo-inner">
+    <span>🪵 Heading out to camp? Build your own gear first:</span>
+    <a class="btn rust" href="https://www.etsy.com/shop/290frontierco" target="_blank" rel="noopener">DIY homestead &amp; camp build plans on Etsy</a>
+    <a class="btn ghost" href="https://www.youtube.com/@TXHomesteadingforBeginners" target="_blank" rel="noopener">▶ Homesteading for Beginners on YouTube</a>
+  </div>
+</aside>
+
+<main class="wrap">
+  <section class="filters" aria-label="Filters">
+    <div class="row">
+      <label class="grow"><span>Search by name</span>
+        <input id="q" type="search" placeholder="e.g. Big Bend, Garner, Yellowstone" autocomplete="off"></label>
+      <label><span>Park type</span>
+        <select id="cat">
+          <option value="">All parks</option>
+          <option value="National Park">National Parks (the 63)</option>
+          <option value="Other NPS site">Other NPS sites (monuments, seashores…)</option>
+          <option value="Texas State Park">Texas state parks</option>
+        </select></label>
+      <label><span>State</span><select id="state"><option value="">All states</option></select></label>
+      <label><span>Activity</span><select id="act"><option value="">Any activity</option></select></label>
+    </div>
+    <div class="row">
+      <fieldset class="chips"><legend>Places to stay</legend>
+        <label class="chip"><input type="checkbox" name="lodg" value="tent"> ⛺ Tent</label>
+        <label class="chip"><input type="checkbox" name="lodg" value="rv"> 🚐 RV</label>
+        <label class="chip"><input type="checkbox" name="lodg" value="rvHookups"> 🔌 RV hookups</label>
+        <label class="chip"><input type="checkbox" name="lodg" value="cabin"> 🛖 Cabin</label>
+        <label class="chip"><input type="checkbox" name="lodg" value="lodge"> 🏨 Lodge / hotel</label>
+      </fieldset>
+      <label><span>When</span>
+        <select id="when">
+          <option value="">Any time</option>
+          <option value="now">Open now</option>
+          <option value="1">Open in January</option><option value="2">Open in February</option><option value="3">Open in March</option>
+          <option value="4">Open in April</option><option value="5">Open in May</option><option value="6">Open in June</option>
+          <option value="7">Open in July</option><option value="8">Open in August</option><option value="9">Open in September</option>
+          <option value="10">Open in October</option><option value="11">Open in November</option><option value="12">Open in December</option>
+        </select></label>
+      <button id="reset" class="btn small ghost-dark" type="button">Reset</button>
+    </div>
+    <p class="hint" id="whenHint" hidden></p>
+  </section>
+
+  <div class="bar">
+    <p id="count" aria-live="polite">Loading parks…</p>
+    <div class="toggle" role="tablist">
+      <button id="vList" class="on" type="button">List</button>
+      <button id="vMap" type="button">Map</button>
+    </div>
+  </div>
+
+  <div id="map" hidden></div>
+  <section id="results" class="grid"></section>
+  <div class="more-wrap"><button id="more" class="btn" type="button" hidden>Show more parks</button></div>
+</main>
+
+<div id="detail" class="detail" hidden role="dialog" aria-modal="true" aria-labelledby="dTitle">
+  <div class="detail-card">
+    <button class="close" id="dClose" type="button" aria-label="Close">✕</button>
+    <div id="dBody"></div>
+  </div>
+</div>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-promo">
+      <h2>Made by 290 Frontier Company</h2>
+      <p>A small homestead shop in Carmine, Texas. If this saved you some planning, check out our DIY homestead and camp build plans, and come learn with us on YouTube.</p>
+      <p><a class="btn rust" href="https://www.etsy.com/shop/290frontierco" target="_blank" rel="noopener">Shop build plans on Etsy</a>
+         <a class="btn ghost" href="https://www.youtube.com/@TXHomesteadingforBeginners" target="_blank" rel="noopener">Watch Homesteading for Beginners</a></p>
+    </div>
+    <div class="sources">
+      <h3>Where this data comes from</h3>
+      <p id="dataDate"></p>
+      <ul>
+        <li>National Park Service sites, campgrounds, hours, fees, activities and lodging places: <a href="https://www.nps.gov/subjects/developer/api-documentation.htm" target="_blank" rel="noopener">NPS Data API</a> (public domain, U.S. government).</li>
+        <li>Texas state parks, amenities, facilities, prices, hours and alerts: <a href="https://tpwd.texas.gov/state-parks/" target="_blank" rel="noopener">Texas Parks and Wildlife Department</a> public park pages.</li>
+        <li>Map tiles © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> contributors.</li>
+      </ul>
+      <p class="small">Anything an official source doesn’t list is shown as <em>Unknown</em> — we never fill in guesses. Seasons, closures and prices change often; always confirm on the official park page before you go. Not affiliated with the National Park Service or Texas Parks and Wildlife.</p>
+    </div>
+  </div>
+</footer>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="app.js"></script>
+</body>
+</html>
